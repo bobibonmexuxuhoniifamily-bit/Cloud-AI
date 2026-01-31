@@ -1,0 +1,1992 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud AI</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💎</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.0/marked.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #8B5CF6;
+            --primary-dark: #7C3AED;
+            --primary-light: #A78BFA;
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-tertiary: #1a1a25;
+            --bg-hover: #252535;
+            --text-primary: #FFFFFF;
+            --text-secondary: #9CA3AF;
+            --text-muted: #6B7280;
+            --border: #2a2a3a;
+            --success: #10B981;
+            --error: #EF4444;
+            --glow: rgba(139, 92, 246, 0.4);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* App Container */
+        .app {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar.collapsed {
+            width: 0;
+            overflow: hidden;
+            border: none;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #8B5CF6, #EC4899, #F59E0B);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 8px 25px var(--glow);
+            animation: logoGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes logoGlow {
+            0%, 100% { box-shadow: 0 8px 25px var(--glow); }
+            50% { box-shadow: 0 8px 40px var(--glow), 0 0 60px var(--glow); }
+        }
+
+        .logo-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #8B5CF6, #EC4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .new-chat-btn {
+            width: 100%;
+            padding: 14px;
+            margin-top: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .new-chat-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px var(--glow);
+        }
+
+        /* Chat History */
+        .chat-history {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .chat-history::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .chat-history::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 5px;
+        }
+
+        .history-section {
+            margin-bottom: 20px;
+        }
+
+        .history-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            padding: 10px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .history-item {
+            padding: 12px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s;
+            margin-bottom: 5px;
+            position: relative;
+        }
+
+        .history-item:hover {
+            background: var(--bg-hover);
+        }
+
+        .history-item.active {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+        }
+
+        .history-item-text {
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 0.9rem;
+        }
+
+        .history-item-delete {
+            opacity: 0;
+            color: var(--text-muted);
+            transition: all 0.2s;
+            font-size: 0.85rem;
+        }
+
+        .history-item:hover .history-item-delete {
+            opacity: 1;
+        }
+
+        .history-item-delete:hover {
+            color: var(--error);
+        }
+
+        /* Sidebar Footer */
+        .sidebar-footer {
+            padding: 15px;
+            border-top: 1px solid var(--border);
+        }
+
+        .model-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: var(--bg-tertiary);
+            border-radius: 10px;
+        }
+
+        .model-badge {
+            padding: 4px 10px;
+            background: linear-gradient(135deg, #10B981, #059669);
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-primary);
+            position: relative;
+        }
+
+        /* Header */
+        .header {
+            padding: 15px 25px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-secondary);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .header-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: #10B981;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #10B981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .theme-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .theme-btn:hover {
+            background: var(--bg-hover);
+            transform: scale(1.05);
+        }
+
+        /* Chat Area */
+        .chat-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+        }
+
+        .chat-area::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-area::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 5px;
+        }
+
+        /* Welcome Screen */
+        .welcome {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .welcome-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #8B5CF6, #EC4899, #F59E0B);
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 50px var(--glow);
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(5deg); }
+        }
+
+        .welcome h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #8B5CF6, #EC4899, #F59E0B);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .welcome p {
+            color: var(--text-secondary);
+            font-size: 1.15rem;
+            margin-bottom: 40px;
+            max-width: 500px;
+        }
+
+        .suggestions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            max-width: 650px;
+            width: 100%;
+        }
+
+        .suggestion {
+            padding: 18px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.3s ease;
+        }
+
+        .suggestion:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .suggestion-icon {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .suggestion-text {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        /* Messages */
+        .messages {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .message {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            animation: messageIn 0.4s ease;
+        }
+
+        @keyframes messageIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .message.user .message-avatar {
+            background: linear-gradient(135deg, #3B82F6, #1D4ED8);
+        }
+
+        .message.assistant .message-avatar {
+            background: linear-gradient(135deg, #8B5CF6, #EC4899);
+        }
+
+        .message-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .message-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .message-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .message-text {
+            line-height: 1.7;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .message-text p {
+            margin-bottom: 12px;
+        }
+
+        .message-text p:last-child {
+            margin-bottom: 0;
+        }
+
+        .message-text pre {
+            background: #1a1b26;
+            border-radius: 12px;
+            padding: 0;
+            margin: 15px 0;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background: #13141a;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .copy-btn {
+            background: var(--bg-tertiary);
+            border: none;
+            color: var(--text-secondary);
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .message-text pre code {
+            display: block;
+            padding: 15px;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            overflow-x: auto;
+        }
+
+        .message-text :not(pre) > code {
+            background: var(--bg-tertiary);
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+        }
+
+        .message-text ul, .message-text ol {
+            margin: 12px 0;
+            padding-left: 25px;
+        }
+
+        .message-text li {
+            margin-bottom: 8px;
+        }
+
+        .message-text blockquote {
+            border-left: 4px solid var(--primary);
+            padding-left: 16px;
+            margin: 15px 0;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        .message-text table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 0.9rem;
+        }
+
+        .message-text th, .message-text td {
+            border: 1px solid var(--border);
+            padding: 10px 14px;
+            text-align: left;
+        }
+
+        .message-text th {
+            background: var(--bg-tertiary);
+            font-weight: 600;
+        }
+
+        .message-text a {
+            color: var(--primary-light);
+            text-decoration: none;
+        }
+
+        .message-text a:hover {
+            text-decoration: underline;
+        }
+
+        /* Typing Indicator */
+        .typing {
+            display: flex;
+            gap: 5px;
+            padding: 10px 0;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-8px); opacity: 1; }
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 20px 30px 30px;
+            background: linear-gradient(to top, var(--bg-primary) 80%, transparent);
+        }
+
+        .input-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Tools Bar */
+        .tools-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tool-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            padding: 0;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .tool-btn .tool-icon {
+            font-size: 1.2rem;
+        }
+
+        .tool-btn:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--primary);
+            color: var(--text-primary);
+        }
+
+        .tool-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+
+
+        /* Upload Button */
+        .upload-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .upload-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* File Preview */
+        .file-preview {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            background: var(--bg-tertiary);
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .file-preview.show {
+            display: flex;
+        }
+
+        .file-preview-icon {
+            font-size: 1.5rem;
+        }
+
+        .file-preview-info {
+            flex: 1;
+        }
+
+        .file-preview-name {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            word-break: break-all;
+        }
+
+        .file-preview-size {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .file-preview-remove {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 5px;
+        }
+
+        .file-preview-remove:hover {
+            color: var(--error);
+        }
+
+        /* Image Preview */
+        .image-preview {
+            max-width: 200px;
+            max-height: 150px;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+
+        /* Generated Image */
+        .generated-image {
+            max-width: 100%;
+            border-radius: 12px;
+            margin: 10px 0;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .message-text img {
+            max-width: 100%;
+            border-radius: 12px;
+            margin: 15px 0;
+            box-shadow: 0 8px 30px rgba(139, 92, 246, 0.3);
+            border: 2px solid var(--border);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .message-text img:hover {
+            transform: scale(1.02);
+            box-shadow: 0 12px 40px rgba(139, 92, 246, 0.5);
+        }
+
+        /* Loading animation for image */
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .image-loading {
+            width: 100%;
+            height: 300px;
+            border-radius: 12px;
+            background: linear-gradient(90deg, var(--bg-tertiary) 25%, var(--bg-hover) 50%, var(--bg-tertiary) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        /* Mode Indicator */
+        .mode-indicator {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            background: linear-gradient(135deg, var(--primary), #EC4899);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-size: 0.85rem;
+            color: white;
+        }
+
+        .mode-indicator.show {
+            display: flex;
+        }
+
+        .mode-indicator-close {
+            margin-left: auto;
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            opacity: 0.7;
+        }
+
+        .mode-indicator-close:hover {
+            opacity: 1;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 12px 18px;
+            transition: all 0.3s ease;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px var(--glow);
+        }
+
+        .input-wrapper textarea {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.95rem;
+            resize: none;
+            outline: none;
+            max-height: 150px;
+            line-height: 1.5;
+        }
+
+        .input-wrapper textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        .send-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            align-self: flex-end;
+        }
+
+        .send-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px var(--glow);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .input-hint {
+            text-align: center;
+            margin-top: 12px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Error Message */
+        .error-toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--error);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            z-index: 1000;
+            animation: slideUp 0.3s ease;
+            display: none;
+        }
+
+        .error-toast.show {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                height: 100%;
+                z-index: 100;
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .menu-btn {
+                display: block;
+            }
+
+            .suggestions {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome h1 {
+                font-size: 1.8rem;
+            }
+
+            .chat-area, .input-area {
+                padding: 15px;
+            }
+        }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 99;
+            display: none;
+        }
+
+        .overlay.show {
+            display: block;
+        }
+
+        /* Light Mode */
+        body.light-mode {
+            --bg-primary: #f5f5f7;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #e8e8ed;
+            --bg-hover: #d5d5dd;
+            --text-primary: #1a1a2e;
+            --text-secondary: #4a4a5a;
+            --text-muted: #8a8a9a;
+            --border: #d0d0da;
+        }
+
+        body.light-mode .theme-btn {
+            background: var(--bg-tertiary);
+        }
+
+        body.light-mode .message-text pre {
+            background: #282c34;
+        }
+
+        body.light-mode .code-header {
+            background: #21252b;
+        }
+
+        /* Empty state */
+        .empty-history {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-muted);
+        }
+
+        .empty-history-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">💎</div>
+                    <span class="logo-text">Cloud</span>
+                </div>
+                <button class="new-chat-btn" onclick="newChat()">
+                    <span>✨</span>
+                    <span>Cuộc trò chuyện mới</span>
+                </button>
+            </div>
+
+            <div class="chat-history" id="chatHistory">
+                <div class="empty-history">
+                    <div class="empty-history-icon">💬</div>
+                    <div>Chưa có cuộc trò chuyện</div>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="model-info">
+                    <span>💎</span>
+                    <span style="flex:1; font-size: 0.85rem;">Cloud AI</span>
+                    <span class="model-badge">FREE</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Overlay -->
+        <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+        <!-- Main Content -->
+        <main class="main">
+            <header class="header">
+                <div class="header-left">
+                    <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+                    <span class="header-title">💎 Cloud AI</span>
+                </div>
+                <div class="header-right">
+                    <div class="status-badge">
+                        <span class="status-dot"></span>
+                        <span>Đã kết nối</span>
+                    </div>
+                    <button class="theme-btn" onclick="toggleTheme()" title="Đổi giao diện">🌙</button>
+                </div>
+            </header>
+
+            <div class="chat-area" id="chatArea">
+                <div class="welcome" id="welcome">
+                    <div class="welcome-icon">💎</div>
+                    <h1>Xin chào! Tôi là Cloud AI</h1>
+                    <p>Trợ lý AI thông minh được hỗ trợ bởi Cloud AI Flash, sẵn sàng giúp đỡ bạn mọi lúc mọi nơi</p>
+                    <div class="suggestions">
+                        <div class="suggestion" onclick="useSuggestion('Giải thích cho tôi về trí tuệ nhân tạo AI một cách đơn giản')">
+                            <div class="suggestion-icon">🧠</div>
+                            <div class="suggestion-text">Giải thích về trí tuệ nhân tạo AI</div>
+                        </div>
+                        <div class="suggestion" onclick="useSuggestion('Viết một đoạn code Python tạo game đoán số')">
+                            <div class="suggestion-icon">💻</div>
+                            <div class="suggestion-text">Viết code Python tạo game đoán số</div>
+                        </div>
+                        <div class="suggestion" onclick="useSuggestion('Cho tôi 5 ý tưởng startup công nghệ sáng tạo năm 2024')">
+                            <div class="suggestion-icon">💡</div>
+                            <div class="suggestion-text">5 ý tưởng startup công nghệ 2024</div>
+                        </div>
+                        <div class="suggestion" onclick="useSuggestion('Viết một bài thơ về mùa xuân Việt Nam')">
+                            <div class="suggestion-icon">📝</div>
+                            <div class="suggestion-text">Viết bài thơ về mùa xuân</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="messages" id="messages"></div>
+            </div>
+
+            <div class="input-area">
+                <div class="input-container">
+                    <!-- Tools Bar -->
+                    <div class="tools-bar">
+                        <button class="tool-btn" id="searchTool" onclick="toggleTool('search')" title="Tìm kiếm">
+                            <span class="tool-icon">🔍</span>
+                        </button>
+                        <button class="tool-btn" id="imageTool" onclick="toggleTool('image')" title="Tạo ảnh">
+                            <span class="tool-icon">🎨</span>
+                        </button>
+                        <button class="tool-btn" id="videoTool" onclick="toggleTool('video')" title="Tạo video">
+                            <span class="tool-icon">🎬</span>
+                        </button>
+                        <button class="tool-btn" id="audioTool" onclick="toggleTool('audio')" title="Tạo âm thanh">
+                            <span class="tool-icon">🔊</span>
+                        </button>
+                        <button class="tool-btn" id="thinkingTool" onclick="toggleTool('thinking')" title="Suy nghĩ sâu">
+                            <span class="tool-icon">🧠</span>
+                        </button>
+                    </div>
+
+                    <!-- Mode Indicator -->
+                    <div class="mode-indicator" id="modeIndicator">
+                        <span id="modeIcon">🔍</span>
+                        <span id="modeText">Chế độ tìm kiếm</span>
+                        <button class="mode-indicator-close" onclick="clearMode()">✕</button>
+                    </div>
+
+                    <!-- File Preview -->
+                    <div class="file-preview" id="filePreview">
+                        <span class="file-preview-icon" id="fileIcon">📄</span>
+                        <div class="file-preview-info">
+                            <div class="file-preview-name" id="fileName">file.txt</div>
+                            <div class="file-preview-size" id="fileSize">0 KB</div>
+                        </div>
+                        <img class="image-preview" id="imagePreview" style="display:none;">
+                        <button class="file-preview-remove" onclick="removeFile()">✕</button>
+                    </div>
+
+                    <div class="input-wrapper">
+                        <input type="file" id="fileInput" onchange="handleFileUpload(event)" accept="image/*,.txt,.pdf,.doc,.docx,.json,.csv">
+                        <button class="upload-btn" onclick="document.getElementById('fileInput').click()" title="Upload file">
+                            +
+                        </button>
+                        <textarea 
+                            id="input" 
+                            placeholder="Nhập tin nhắn của bạn..." 
+                            rows="1"
+                            onkeydown="handleKey(event)"
+                            oninput="autoResize(this)"
+                        ></textarea>
+                        <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+                            ➤
+                        </button>
+                    </div>
+                    <div class="input-hint">
+                        Cloud AI AI sử dụng Cloud AI Flash • Nhấn Enter để gửi, Shift+Enter để xuống dòng
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="error-toast" id="errorToast"></div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════════
+        // 🔑 API KEYS
+        // ═══════════════════════════════════════════════════════════════
+        const API_KEY = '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';
+        const DEEPAI_API_KEY = '605dcffa-6db0-4d8c-bf58-93eebaa005f4';
+        const API_URL = 'https://api.openai.com/v1/chat/completions';
+        const MODEL = 'gpt-4o-mini';
+
+        // ═══════════════════════════════════════════════════════════════
+        // 📦 STATE
+        // ═══════════════════════════════════════════════════════════════
+        let state = {
+            currentChatId: null,
+            chats: {},
+            isProcessing: false,
+            darkMode: true,
+            currentMode: null, // 'search', 'image', 'video', 'audio', 'thinking'
+            uploadedFile: null
+        };
+
+        // ═══════════════════════════════════════════════════════════════
+        // 🚀 INIT
+        // ═══════════════════════════════════════════════════════════════
+        function init() {
+            loadState();
+            setupMarkdown();
+            renderHistory();
+            
+            if (state.currentChatId && state.chats[state.currentChatId]) {
+                loadChat(state.currentChatId);
+            }
+        }
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('gemlightAI');
+                if (saved) {
+                    state = { ...state, ...JSON.parse(saved) };
+                }
+            } catch (e) {
+                console.error('Load state error:', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('gemlightAI', JSON.stringify(state));
+            } catch (e) {
+                console.error('Save state error:', e);
+            }
+        }
+
+        function setupMarkdown() {
+            marked.setOptions({
+                highlight: (code, lang) => {
+                    if (lang && hljs.getLanguage(lang)) {
+                        return hljs.highlight(code, { language: lang }).value;
+                    }
+                    return hljs.highlightAuto(code).value;
+                },
+                breaks: true,
+                gfm: true
+            });
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // 💬 CHAT FUNCTIONS
+        // ═══════════════════════════════════════════════════════════════
+        function newChat() {
+            const id = 'chat_' + Date.now();
+            state.currentChatId = id;
+            state.chats[id] = {
+                id,
+                title: 'Cuộc trò chuyện mới',
+                messages: [],
+                createdAt: Date.now()
+            };
+            
+            document.getElementById('welcome').style.display = 'flex';
+            document.getElementById('messages').innerHTML = '';
+            document.getElementById('messages').style.display = 'none';
+            
+            saveState();
+            renderHistory();
+            closeSidebar();
+        }
+
+        function loadChat(id) {
+            const chat = state.chats[id];
+            if (!chat) return;
+            
+            state.currentChatId = id;
+            
+            const welcome = document.getElementById('welcome');
+            const messages = document.getElementById('messages');
+            
+            if (chat.messages.length > 0) {
+                welcome.style.display = 'none';
+                messages.style.display = 'block';
+                messages.innerHTML = '';
+                
+                chat.messages.forEach(msg => {
+                    appendMessage(msg.role, msg.content, false);
+                });
+            } else {
+                welcome.style.display = 'flex';
+                messages.style.display = 'none';
+            }
+            
+            saveState();
+            renderHistory();
+            closeSidebar();
+        }
+
+        function deleteChat(id, e) {
+            e.stopPropagation();
+            
+            delete state.chats[id];
+            
+            if (state.currentChatId === id) {
+                state.currentChatId = null;
+                document.getElementById('welcome').style.display = 'flex';
+                document.getElementById('messages').innerHTML = '';
+                document.getElementById('messages').style.display = 'none';
+            }
+            
+            saveState();
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('chatHistory');
+            const chats = Object.values(state.chats).sort((a, b) => b.createdAt - a.createdAt);
+            
+            if (chats.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-history">
+                        <div class="empty-history-icon">💬</div>
+                        <div>Chưa có cuộc trò chuyện</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            const now = Date.now();
+            const day = 24 * 60 * 60 * 1000;
+            
+            const today = chats.filter(c => now - c.createdAt < day);
+            const yesterday = chats.filter(c => now - c.createdAt >= day && now - c.createdAt < day * 2);
+            const older = chats.filter(c => now - c.createdAt >= day * 2);
+            
+            let html = '';
+            
+            if (today.length) {
+                html += `<div class="history-section">
+                    <div class="history-label">Hôm nay</div>
+                    ${today.map(c => historyItem(c)).join('')}
+                </div>`;
+            }
+            
+            if (yesterday.length) {
+                html += `<div class="history-section">
+                    <div class="history-label">Hôm qua</div>
+                    ${yesterday.map(c => historyItem(c)).join('')}
+                </div>`;
+            }
+            
+            if (older.length) {
+                html += `<div class="history-section">
+                    <div class="history-label">Trước đó</div>
+                    ${older.map(c => historyItem(c)).join('')}
+                </div>`;
+            }
+            
+            container.innerHTML = html;
+        }
+
+        function historyItem(chat) {
+            const active = chat.id === state.currentChatId ? 'active' : '';
+            return `
+                <div class="history-item ${active}" onclick="loadChat('${chat.id}')">
+                    <span>💬</span>
+                    <span class="history-item-text">${escapeHtml(chat.title)}</span>
+                    <span class="history-item-delete" onclick="deleteChat('${chat.id}', event)">🗑️</span>
+                </div>
+            `;
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // 📤 SEND MESSAGE
+        // ═══════════════════════════════════════════════════════════════
+        async function sendMessage() {
+            const input = document.getElementById('input');
+            const message = input.value.trim();
+            
+            if (!message || state.isProcessing) return;
+            
+            // Create new chat if needed
+            if (!state.currentChatId) {
+                newChat();
+            }
+            
+            const chat = state.chats[state.currentChatId];
+            
+            // Hide welcome, show messages
+            document.getElementById('welcome').style.display = 'none';
+            document.getElementById('messages').style.display = 'block';
+            
+            // Build display message with file info
+            let displayMessage = message;
+            if (state.uploadedFile) {
+                if (state.uploadedFile.type.startsWith('image/')) {
+                    displayMessage = `📎 **File:** ${state.uploadedFile.name}\n\n${message}`;
+                } else {
+                    displayMessage = `📎 **File:** ${state.uploadedFile.name}\n\n${message}`;
+                }
+            }
+            if (state.currentMode) {
+                const modeLabels = {
+                    'search': '🔍 Tìm kiếm',
+                    'image': '🎨 Tạo ảnh',
+                    'video': '🎬 Tạo video',
+                    'audio': '🔊 Tạo âm thanh',
+                    'thinking': '🧠 Suy nghĩ sâu'
+                };
+                displayMessage = `[${modeLabels[state.currentMode]}]\n\n${displayMessage}`;
+            }
+            
+            // Add user message
+            chat.messages.push({ role: 'user', content: displayMessage });
+            appendMessage('user', displayMessage, true);
+            
+            // Update title if first message
+            if (chat.messages.length === 1) {
+                chat.title = message.slice(0, 40) + (message.length > 40 ? '...' : '');
+            }
+            
+            // Clear input
+            input.value = '';
+            autoResize(input);
+            
+            // Show typing
+            state.isProcessing = true;
+            updateSendBtn();
+            const typingEl = showTyping();
+            
+            try {
+                let response;
+                
+                // Handle Image Generation Mode
+                if (state.currentMode === 'image') {
+                    try {
+                        const loadingMsg = appendMessage('assistant', '🎨 Đang tạo ảnh... Vui lòng đợi (10-20 giây)...', true);
+                        
+                        const imageUrl = await generateImage(message);
+                        
+                        if (loadingMsg) loadingMsg.remove();
+                        
+                        response = `🎨 **Đã tạo ảnh thành công!**\n\n**Prompt:** "${message}"\n\n![Generated Image](${imageUrl})\n\n*Powered by Pollinations AI - Miễn phí 100%*`;
+                    } catch (imgError) {
+                        response = `❌ **Không thể tạo ảnh:** ${imgError.message}\n\nTuy nhiên, tôi có thể mô tả hình ảnh bạn yêu cầu:\n\n`;
+                        response += await callOpenAI(`Hãy mô tả chi tiết hình ảnh này bằng tiếng Việt: ${message}`, []);
+                    }
+                } 
+                // Handle Video Generation Mode
+                else if (state.currentMode === 'video') {
+                    try {
+                        const loadingMsg = appendMessage('assistant', '🎬 Đang tạo hình ảnh động... Vui lòng đợi (10-20 giây)...', true);
+                        
+                        const imageUrl = await generateVideo(message);
+                        
+                        if (loadingMsg) loadingMsg.remove();
+                        
+                        response = `🎬 **Đã tạo hình ảnh động thành công!**\n\n**Prompt:** "${message}"\n\n![Animated Image](${imageUrl})\n\n⚠️ *Lưu ý: Hiện tại chưa có API video miễn phí. Đây là hình ảnh động thay thế.*\n\n*Powered by Pollinations AI*`;
+                    } catch (vidError) {
+                        response = `❌ **Không thể tạo:** ${vidError.message}\n\nTuy nhiên, tôi có thể mô tả video bạn yêu cầu:\n\n`;
+                        response += await callOpenAI(`Hãy mô tả chi tiết kịch bản video này bằng tiếng Việt: ${message}`, []);
+                    }
+                }
+                // Handle Audio Generation Mode  
+                else if (state.currentMode === 'audio') {
+                    try {
+                        if (!('speechSynthesis' in window)) {
+                            throw new Error('Trình duyệt không hỗ trợ Text-to-Speech');
+                        }
+                        
+                        const encodedText = encodeURIComponent(message);
+                        
+                        response = `🔊 **Text-to-Speech**\n\n**Nội dung:** "${message}"\n\n<div class="audio-player" style="background:linear-gradient(135deg,#667eea,#764ba2);padding:20px;border-radius:15px;margin:10px 0;text-align:center;">
+                            <div style="font-size:3rem;margin-bottom:10px;">🔊</div>
+                            <button onclick="speakText('${encodedText}')" style="background:#fff;color:#667eea;border:none;padding:12px 30px;border-radius:25px;font-size:1rem;font-weight:600;cursor:pointer;margin:5px;transition:all 0.3s;">▶️ Phát</button>
+                            <button onclick="stopSpeaking()" style="background:rgba(255,255,255,0.2);color:#fff;border:2px solid #fff;padding:12px 30px;border-radius:25px;font-size:1rem;font-weight:600;cursor:pointer;margin:5px;transition:all 0.3s;">⏹️ Dừng</button>
+                        </div>\n\n*Powered by Web Speech API - Miễn phí 100%*`;
+                    } catch (audError) {
+                        response = `❌ **Không thể tạo âm thanh:** ${audError.message}`;
+                    }
+                } else {
+                    // Build context message
+                    let contextMessage = message;
+                    
+                    // Add file content if uploaded
+                    if (state.uploadedFile) {
+                        if (state.uploadedFile.type.startsWith('image/')) {
+                            contextMessage = `[Người dùng đã gửi một hình ảnh: ${state.uploadedFile.name}]\n\n${message}`;
+                        } else {
+                            contextMessage = `[Nội dung file ${state.uploadedFile.name}]:\n\`\`\`\n${state.uploadedFile.data.substring(0, 5000)}\n\`\`\`\n\n${message}`;
+                        }
+                    }
+                    
+                    // Call API based on mode
+                    response = await callOpenAI(contextMessage, chat.messages.slice(0, -1), state.currentMode);
+                }
+                
+                removeTyping(typingEl);
+                
+                chat.messages.push({ role: 'assistant', content: response });
+                appendMessage('assistant', response, true);
+                
+            } catch (error) {
+                removeTyping(typingEl);
+                
+                const errMsg = `❌ **Lỗi:** ${error.message}`;
+                chat.messages.push({ role: 'assistant', content: errMsg });
+                appendMessage('assistant', errMsg, true);
+                
+                showError(error.message);
+            }
+            
+            // Clear mode and file after sending
+            removeFile();
+            clearMode();
+            
+            state.isProcessing = false;
+            updateSendBtn();
+            saveState();
+            renderHistory();
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // 🤖 CALL OPENAI API
+        // ═══════════════════════════════════════════════════════════════
+        async function callOpenAI(message, history, mode = null) {
+            // Build system prompt based on mode
+            let systemPrompt = `Bạn là Cloud AI, một trợ lý AI thông minh, thân thiện và hữu ích. 
+            Bạn được phát triển để hỗ trợ người dùng Việt Nam.
+            - Trả lời bằng tiếng Việt khi người dùng hỏi tiếng Việt
+            - Trả lời bằng tiếng Anh khi người dùng hỏi tiếng Anh
+            - Sử dụng markdown để format câu trả lời đẹp hơn
+            - Sử dụng emoji phù hợp để tạo sự thân thiện
+            - Giải thích rõ ràng, dễ hiểu
+            - Khi viết code, luôn có comment giải thích`;
+			- trước khi trả lời câu nói của người dùng hãy Suy nghỉ sâu trước câu trả lời
+
+            // Modify system prompt based on mode
+            if (mode === 'search') {
+                systemPrompt += `
+
+🔍 CHẾ ĐỘ TÌM KIẾM:
+- Bạn đang ở chế độ tìm kiếm thông tin
+- Cung cấp thông tin chi tiết, đầy đủ và cập nhật nhất có thể
+- Trích dẫn nguồn nếu có thể
+- Tổng hợp từ nhiều góc độ khác nhau
+- Liệt kê theo dạng bullet points để dễ đọc
+- Đưa ra các link tham khảo nếu phù hợp
+- Bắt đầu câu trả lời bằng "🔍 **Kết quả tìm kiếm:**"`;
+            } else if (mode === 'thinking') {
+                systemPrompt += `
+
+🧠 CHẾ ĐỘ SUY NGHĨ SÂU:
+- Bạn đang ở chế độ phân tích sâu
+- Suy nghĩ từng bước một (step by step)
+- Phân tích vấn đề từ nhiều góc độ
+- Đưa ra ưu/nhược điểm của mỗi giải pháp
+- Giải thích logic và lý do đằng sau mỗi kết luận
+- Sử dụng ví dụ cụ thể để minh họa
+- Tổng kết lại các điểm chính ở cuối
+- Bắt đầu bằng: "🧠 **Phân tích chi tiết:**"`;
+            }
+
+            const messages = [
+                { role: 'system', content: systemPrompt }
+            ];
+            
+            // Add history (bỏ các prefix mode)
+            history.forEach(msg => {
+                let content = msg.content;
+                // Remove mode prefixes from history
+                content = content.replace(/\[🔍 Tìm kiếm\]\n\n/g, '');
+                content = content.replace(/\[🎨 Tạo ảnh\]\n\n/g, '');
+                content = content.replace(/\[🧠 Suy nghĩ sâu\]\n\n/g, '');
+                
+                messages.push({
+                    role: msg.role === 'user' ? 'user' : 'assistant',
+                    content: content
+                });
+            });
+            
+            // Add current message
+            messages.push({ role: 'user', content: message });
+            
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${API_KEY}`
+                },
+                body: JSON.stringify({
+                    model: MODEL,
+                    messages: messages,
+                    temperature: mode === 'thinking' ? 0.3 : 0.7,
+                    max_tokens: mode === 'thinking' ? 8000 : 4096
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (data.error) {
+                throw new Error(data.error.message || 'Lỗi từ OpenAI API');
+            }
+            
+            if (!data.choices || !data.choices[0]) {
+                throw new Error('Không nhận được phản hồi từ AI');
+            }
+            
+            return data.choices[0].message.content;
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // 🎨 UI FUNCTIONS
+        // ═══════════════════════════════════════════════════════════════
+        function appendMessage(role, content, animate) {
+            const container = document.getElementById('messages');
+            
+            const div = document.createElement('div');
+            div.className = `message ${role}`;
+            if (animate) div.style.animation = 'messageIn 0.4s ease';
+            
+            const avatar = role === 'user' ? '👤' : '💎';
+            const name = role === 'user' ? 'Bạn' : 'Cloud AI';
+            const time = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+            
+            const htmlContent = role === 'assistant' ? parseMarkdown(content) : escapeHtml(content).replace(/\n/g, '<br>');
+            
+            div.innerHTML = `
+                <div class="message-avatar">${avatar}</div>
+                <div class="message-content">
+                    <div class="message-header">
+                        <span class="message-name">${name}</span>
+                        <span class="message-time">${time}</span>
+                    </div>
+                    <div class="message-text">${htmlContent}</div>
+                </div>
+            `;
+            
+            container.appendChild(div);
+            
+            // Highlight code & add copy buttons
+            div.querySelectorAll('pre').forEach(pre => {
+                const code = pre.querySelector('code');
+                if (code) {
+                    hljs.highlightElement(code);
+                    
+                    const lang = code.className.replace('language-', '').replace('hljs', '').trim() || 'code';
+                    const header = document.createElement('div');
+                    header.className = 'code-header';
+                    header.innerHTML = `
+                        <span>${lang}</span>
+                        <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+                    `;
+                    pre.insertBefore(header, code);
+                }
+            });
+            
+            // Scroll to bottom
+            const chatArea = document.getElementById('chatArea');
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        function parseMarkdown(text) {
+            return marked.parse(text);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function copyCode(btn) {
+            const pre = btn.closest('pre');
+            const code = pre.querySelector('code').textContent;
+            
+            navigator.clipboard.writeText(code).then(() => {
+                btn.innerHTML = '✅ Copied!';
+                setTimeout(() => btn.innerHTML = '📋 Copy', 2000);
+            });
+        }
+
+        function showTyping() {
+            const container = document.getElementById('messages');
+            
+            const div = document.createElement('div');
+            div.className = 'message assistant';
+            div.id = 'typing';
+            div.innerHTML = `
+                <div class="message-avatar">💎</div>
+                <div class="message-content">
+                    <div class="message-header">
+                        <span class="message-name">Cloud AI</span>
+                    </div>
+                    <div class="typing">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            `;
+            
+            container.appendChild(div);
+            
+            const chatArea = document.getElementById('chatArea');
+            chatArea.scrollTop = chatArea.scrollHeight;
+            
+            return div;
+        }
+
+        function removeTyping(el) {
+            if (el && el.parentNode) {
+                el.remove();
+            }
+        }
+
+        function updateSendBtn() {
+            const btn = document.getElementById('sendBtn');
+            btn.disabled = state.isProcessing;
+            btn.innerHTML = state.isProcessing ? '⏳' : '➤';
+        }
+
+        function showError(msg) {
+            const toast = document.getElementById('errorToast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 5000);
+        }
+
+        function autoResize(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 150) + 'px';
+        }
+
+        function handleKey(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function useSuggestion(text) {
+            document.getElementById('input').value = text;
+            sendMessage();
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('show');
+        }
+
+        function closeSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            
+            sidebar.classList.remove('open');
+            overlay.classList.remove('show');
+        }
+
+        function toggleTheme() {
+            state.darkMode = !state.darkMode;
+            document.body.classList.toggle('light-mode', !state.darkMode);
+            
+            // Update theme button icon
+            const themeBtn = document.querySelector('.theme-btn');
+            themeBtn.innerHTML = state.darkMode ? '🌙' : '☀️';
+            themeBtn.title = state.darkMode ? 'Chuyển sang sáng' : 'Chuyển sang tối';
+            
+            saveState();
+        }
+
+        // Apply saved theme on load
+        function applyTheme() {
+            document.body.classList.toggle('light-mode', !state.darkMode);
+            const themeBtn = document.querySelector('.theme-btn');
+            if (themeBtn) {
+                themeBtn.innerHTML = state.darkMode ? '🌙' : '☀️';
+                themeBtn.title = state.darkMode ? 'Chuyển sang sáng' : 'Chuyển sang tối';
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // 🔧 TOOLS FUNCTIONS
+        // ═══════════════════════════════════════════════════════════════
+        function toggleTool(tool) {
+            const searchBtn = document.getElementById('searchTool');
+            const imageBtn = document.getElementById('imageTool');
+            const videoBtn = document.getElementById('videoTool');
+            const audioBtn = document.getElementById('audioTool');
+            const thinkingBtn = document.getElementById('thinkingTool');
+            const modeIndicator = document.getElementById('modeIndicator');
+            const modeIcon = document.getElementById('modeIcon');
+            const modeText = document.getElementById('modeText');
+            const input = document.getElementById('input');
+
+            // Toggle off if same tool
+            if (state.currentMode === tool) {
+                clearMode();
+                return;
+            }
+
+            // Reset all buttons
+            searchBtn.classList.remove('active');
+            imageBtn.classList.remove('active');
+            videoBtn.classList.remove('active');
+            audioBtn.classList.remove('active');
+            thinkingBtn.classList.remove('active');
+
+            // Set current mode
+            state.currentMode = tool;
+
+            // Activate selected tool
+            switch(tool) {
+                case 'search':
+                    searchBtn.classList.add('active');
+                    modeIcon.textContent = '🔍';
+                    modeText.textContent = 'Chế độ tìm kiếm - AI sẽ tìm kiếm thông tin mới nhất';
+                    input.placeholder = 'Nhập nội dung cần tìm kiếm...';
+                    break;
+                case 'image':
+                    imageBtn.classList.add('active');
+                    modeIcon.textContent = '🎨';
+                    modeText.textContent = 'Chế độ tạo ảnh - Mô tả hình ảnh bạn muốn tạo';
+                    input.placeholder = 'Mô tả hình ảnh (VD: "Một con mèo đang chơi piano")...';
+                    break;
+                case 'video':
+                    videoBtn.classList.add('active');
+                    modeIcon.textContent = '🎬';
+                    modeText.textContent = 'Chế độ tạo video - Mô tả video bạn muốn tạo';
+                    input.placeholder = 'Mô tả video (VD: "Cảnh hoàng hôn trên biển")...';
+                    break;
+                case 'audio':
+                    audioBtn.classList.add('active');
+                    modeIcon.textContent = '🔊';
+                    modeText.textContent = 'Chế độ tạo âm thanh - Nhập văn bản để đọc';
+                    input.placeholder = 'Nhập văn bản để chuyển thành giọng nói...';
+                    break;
+                case 'thinking':
+                    thinkingBtn.classList.add('active');
+                    modeIcon.textContent = '🧠';
+                    modeText.textContent = 'Chế độ suy nghĩ sâu - AI sẽ phân tích kỹ lưỡng hơn';
+                    input.placeholder = 'Nhập câu hỏi phức tạp cần suy nghĩ sâu...';
+                    break;
+            }
+
+            modeIndicator.classList.add('show');
+        }
+
+        function clearMode() {
+            state.currentMode = null;
+            document.getElementById('searchTool').classList.remove('active');
+            document.getElementById('imageTool').classList.remove('active');
+            document.getElementById('videoTool').classList.remove('active');
+            document.getElementById('audioTool').classList.remove('active');
+            document.getElementById('thinkingTool').classList.remove('active');
+            document.getElementById('modeIndicator').classList.remove('show');
+            document.getElementById('input').placeholder = 'Nhập tin nhắn của bạn...';
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // 📁 FILE UPLOAD FUNCTIONS
+        // ═══════════════════════════════════════════════════════════════
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const filePreview = document.getElementById('filePreview');
+            const fileIcon = document.getElementById('fileIcon');
+            const fileName = document.getElementById('fileName');
+            const fileSize = document.getElementById('fileSize');
+            const imagePreview = document.getElementById('imagePreview');
+
+            // Determine file icon
+            const ext = file.name.split('.').pop().toLowerCase();
+            const icons = {
+                'pdf': '📕', 'doc': '📘', 'docx': '📘', 'txt': '📄',
+                'json': '📋', 'csv': '📊', 'jpg': '🖼️', 'jpeg': '🖼️',
+                'png': '🖼️', 'gif': '🖼️', 'webp': '🖼️'
+            };
+            fileIcon.textContent = icons[ext] || '📄';
+
+            // Set file info
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+
+            // Handle image preview
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    imagePreview.src = e.target.result;
+                    imagePreview.style.display = 'block';
+                    state.uploadedFile = {
+                        name: file.name,
+                        type: file.type,
+                        size: file.size,
+                        data: e.target.result
+                    };
+                };
+                reader.readAsDataURL(file);
+            } else {
+                imagePreview.style.display = 'none';
+                // Read text files
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    state.uploadedFile = {
+                        name: file.name,
+                        type: file.type,
+                        size: file.size,
+                        data: e.target.result
+                    };
+                };
+                reader.readAsText(file);
+            }
+
+            filePreview.classList.add('show');
+        }
+
+        function removeFile() {
+            state.uploadedFile = null;
+            document.getElementById('filePreview').classList.remove('show');
+            document.getElementById('fileInput').value = '';
+            document.getElementById('imagePreview').style.display = 'none';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // 🎨 IMAGE GENERATION (Pollinations AI - MIỄN PHÍ 100%)
+        // ═══════════════════════════════════════════════════════════════
+        async function generateImage(prompt) {
+            const enhancedPrompt = encodeURIComponent(prompt);
+            const imageUrl = `https://image.pollinations.ai/prompt/${enhancedPrompt}?width=1024&height=1024&nologo=true&seed=${Date.now()}`;
+            
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(imageUrl);
+                img.onerror = () => reject(new Error('Không thể tạo ảnh. Vui lòng thử lại.'));
+                img.src = imageUrl;
+                
+                setTimeout(() => {
+                    reject(new Error('Tạo ảnh quá lâu. Vui lòng thử lại.'));
+                }, 30000);
+            });
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // 🎬 VIDEO GENERATION (Sử dụng Animated Image từ Pollinations)
+        // ═══════════════════════════════════════════════════════════════
+        async function generateVideo(prompt) {
+            // Pollinations không có video API, nên tạo GIF animation thay thế
+            // Hoặc thông báo tính năng đang phát triển
+            
+            // Thử tạo một series ảnh động
+            const enhancedPrompt = encodeURIComponent(prompt + ", animated, motion blur, dynamic");
+            const imageUrl = `https://image.pollinations.ai/prompt/${enhancedPrompt}?width=512&height=512&nologo=true&seed=${Date.now()}`;
+            
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(imageUrl);
+                img.onerror = () => reject(new Error('Không thể tạo video. Vui lòng thử lại.'));
+                img.src = imageUrl;
+                
+                setTimeout(() => {
+                    reject(new Error('Tạo video quá lâu. Vui lòng thử lại.'));
+                }, 30000);
+            });
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // 🔊 AUDIO GENERATION (Web Speech Synthesis - Miễn phí 100%)
+        // ═══════════════════════════════════════════════════════════════
+        async function generateAudio(text) {
+            return new Promise((resolve, reject) => {
+                if (!('speechSynthesis' in window)) {
+                    reject(new Error('Trình duyệt không hỗ trợ Text-to-Speech'));
+                    return;
+                }
+                
+                // Tạo audio element và ghi âm
+                const utterance = new SpeechSynthesisUtterance(text);
+                
+                // Chọn giọng tiếng Việt nếu có
+                const voices = speechSynthesis.getVoices();
+                const vietnameseVoice = voices.find(v => v.lang.includes('vi')) || 
+                                        voices.find(v => v.lang.includes('en'));
+                if (vietnameseVoice) {
+                    utterance.voice = vietnameseVoice;
+                }
+                
+                utterance.rate = 1;
+                utterance.pitch = 1;
+                utterance.volume = 1;
+                
+                // Trả về một "fake" audio URL để hiển thị player
+                // Thực tế sẽ dùng SpeechSynthesis trực tiếp
+                resolve('speech:' + encodeURIComponent(text));
+            });
+        }
+        
+        // Hàm phát âm thanh từ text
+        function speakText(text) {
+            if (!('speechSynthesis' in window)) {
+                alert('Trình duyệt không hỗ trợ Text-to-Speech');
+                return;
+            }
+            
+            // Dừng nếu đang phát
+            speechSynthesis.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(decodeURIComponent(text));
+            
+            // Chọn giọng
+            const voices = speechSynthesis.getVoices();
+            const vietnameseVoice = voices.find(v => v.lang.includes('vi')) || 
+                                    voices.find(v => v.lang.includes('en-US'));
+            if (vietnameseVoice) {
+                utterance.voice = vietnameseVoice;
+            }
+            
+            utterance.rate = 1;
+            utterance.pitch = 1;
+            
+            speechSynthesis.speak(utterance);
+        }
+        
+        // Hàm dừng phát âm thanh
+        function stopSpeaking() {
+            speechSynthesis.cancel();
+        }
+
+        // Initialize
+        init();
+        applyTheme();
+        
+        // Load voices cho Text-to-Speech
+        if ('speechSynthesis' in window) {
+            speechSynthesis.getVoices();
+            speechSynthesis.onvoiceschanged = () => {
+                speechSynthesis.getVoices();
+            };
+        }
+    </script>
+</body>
+</html>
